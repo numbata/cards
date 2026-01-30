@@ -48,18 +48,8 @@ import { Link, useNavigate, useLocation } from 'react-router';
 import { withStyles } from 'tss-react/mui';
 
 import { ENTRY_TYPES, QUESTION_TYPES } from "./FormEntry";
-import Information from "./Information";
-import Question from "./Question";
 import { QuestionnaireProvider, useQuestionnaireWriterContext } from "./QuestionnaireContext";
 import QuestionnairePreview from "./QuestionnairePreview";
-import Section from "./Section";
-
-// Map JCR type names to React components (replaces eval-based dynamic lookup)
-const ENTRY_TYPE_COMPONENTS = {
-  'Question': Question,
-  'Section': Section,
-  'Information': Information,
-};
 import QuestionnaireStyle, { FORM_ENTRY_CONTAINER_PROPS } from "./QuestionnaireStyle";
 import { findQuestionnaireEntries, stripCardsNamespace } from "./QuestionnaireUtilities";
 import ResourceHeader from "./ResourceHeader";
@@ -506,6 +496,13 @@ Section.propTypes = {
   avatarColor: PropTypes.string,
   titleField: PropTypes.string,
   model: PropTypes.string
+};
+
+// Map JCR type names to React components (replaces eval-based dynamic lookup)
+const ENTRY_TYPE_COMPONENTS = {
+  'Question': Question,
+  'Section': Section,
+  'Information': Information,
 };
 
 

@@ -1030,7 +1030,11 @@ Ajax.Request = Class.create(Ajax.Base, {
       // Use Function constructor instead of eval for slightly better isolation
       // Note: unfilterJSON was a Prototype.js method that's not implemented in this shim
       var responseText = this.transport.responseText || '';
-      return new Function('return ' + responseText)();
+      try {
+        return new Function('return (' + responseText + ')')();
+      } catch (e) {
+        return new Function(responseText)();
+      }
     } catch (e) {
       this.dispatchException(e);
     }
