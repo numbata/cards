@@ -498,14 +498,6 @@ Section.propTypes = {
   model: PropTypes.string
 };
 
-// Map JCR type names to React components (replaces eval-based dynamic lookup)
-const ENTRY_TYPE_COMPONENTS = {
-  'Question': Question,
-  'Section': Section,
-  'Information': Information,
-};
-
-
 // Details about a simple condition for displaying a section
 let Conditional = (props) => <QuestionnaireEntry
   type="Conditional"
@@ -536,6 +528,16 @@ ConditionalGroup.propTypes = {
   avatar: PropTypes.string,
   avatarColor: PropTypes.string,
   model: PropTypes.string
+};
+
+// Map JCR type names to React components (replaces eval-based dynamic lookup)
+const ENTRY_TYPE_COMPONENTS = {
+  'Question': Question,
+  'Section': Section,
+  'Information': Information,
+  'ExternalLink': ExternalLink,
+  'Conditional': Conditional,
+  'ConditionalGroup': ConditionalGroup,
 };
 
 // Generic QuestionnaireEntry component that can be adapted to any entry type via props

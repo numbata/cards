@@ -151,8 +151,9 @@ var loadModule = async function(assetURL) {
     .then(response => response.ok ? response.text() : Promise.reject(response))
     .then(remoteComponentSrc => {
       // Use Function constructor instead of eval for better isolation
-      // The webpack-generated code is designed to return the module exports
-      var returnVal = new Function(remoteComponentSrc)();
+      // Ensure we preserve CommonJS-style exports for webpack bundles
+      var module = { exports: {} };
+      var returnVal = new Function("module", "exports", remoteComponentSrc + "\nreturn module.exports || exports;")(module, module.exports);
       if (!returnVal) {
         console.error("Failed to load asset", assetURL);
         return "";
