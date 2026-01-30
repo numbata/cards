@@ -1027,7 +1027,10 @@ Ajax.Request = Class.create(Ajax.Base, {
 
   evalResponse: function() {
     try {
-      return eval((this.transport.responseText || '').unfilterJSON());
+      // Use Function constructor instead of eval for slightly better isolation
+      // Note: unfilterJSON was a Prototype.js method that's not implemented in this shim
+      var responseText = this.transport.responseText || '';
+      return new Function('return ' + responseText)();
     } catch (e) {
       this.dispatchException(e);
     }
@@ -1099,7 +1102,7 @@ Ajax.Response = Class.create({
     }
 
     try {
-      return eval('(' + json + ')');
+      return JSON.parse(json);
     } catch (e) {
       this.request.dispatchException(e);
     }
@@ -1112,7 +1115,7 @@ Ajax.Response = Class.create({
         /^\s*$/.test(this.responseText))
           return null;
     try {
-      return eval('(' + this.responseText + ')');
+      return JSON.parse(this.responseText);
     } catch (e) {
       this.request.dispatchException(e);
     }

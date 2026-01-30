@@ -82,10 +82,9 @@ function ExtensionPoint(props) {
 
     // Determine what to do depending on the value of the output
     if (['text/javascript', 'application/javascript'].indexOf(contentType) >= 0) {
-      // javascript -- evaluate as-is
+      // javascript -- evaluate using Function constructor for better isolation
       response.text().then( (text) => {
-        // eslint-disable-next-line react-hooks/unsupported-syntax
-        return(eval(text));
+        return new Function(text)();
       });
     } else if (contentType === 'application/json') {
       // json -- call the provided callback
