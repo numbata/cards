@@ -332,10 +332,7 @@ let QuestionnaireItemSet = (props) => {
   //     The names of the React components match the primary types, i.e. we have a `Question` component for
   //     displaying entries with `jcr:primaryType` = "cards:Question", a `Section` component for displaying
   //     entries with `jcr:primaryType` = "cards:Section", etc.
-  //     To call the right component for each entry that has passed the "types" filter,  we strip its primaryType
-  //     of the "cards:" prefix and then `eval` the result to the functional component's name, which is passed as
-  //     a parameter to an anonymous function called for each such entry, that renders the component inside a
-  //     Grid item.
+  //     We use the ENTRY_TYPE_COMPONENTS map to look up the correct component for each entry type.
   //
   // @param types - an array of (primary) types of entries to display.
   //   Each element in the array is a string representing a primaryType, e.g. "cards:Question"
@@ -347,18 +344,20 @@ let QuestionnaireItemSet = (props) => {
     <>
       { Object.entries(data)
         .filter(([key, value]) => types?.includes(value['jcr:primaryType']))
-        .map(([key, value]) => (
-          EntryType => <Grid key={key}>
-            <EntryType
-              data={value}
-              model={typeModels?.[stripCardsNamespace(value['jcr:primaryType'])]}
-              onActionDone={onActionDone}
-              classes={classes}
-            />
-          </Grid>
-        // eslint-disable-next-line react-hooks/unsupported-syntax
-        )(eval(stripCardsNamespace(value['jcr:primaryType'])))
-        )
+        .map(([key, value]) => {
+          const typeName = stripCardsNamespace(value['jcr:primaryType']);
+          const EntryType = ENTRY_TYPE_COMPONENTS[typeName];
+          return (
+            <Grid key={key}>
+              <EntryType
+                data={value}
+                model={typeModels?.[typeName]}
+                onActionDone={onActionDone}
+                classes={classes}
+              />
+            </Grid>
+          );
+        })
       }
     </>
   )
@@ -499,7 +498,6 @@ Section.propTypes = {
   model: PropTypes.string
 };
 
-
 // Details about a simple condition for displaying a section
 let Conditional = (props) => <QuestionnaireEntry
   type="Conditional"
@@ -530,6 +528,16 @@ ConditionalGroup.propTypes = {
   avatar: PropTypes.string,
   avatarColor: PropTypes.string,
   model: PropTypes.string
+};
+
+// Map JCR type names to React components (replaces eval-based dynamic lookup)
+const ENTRY_TYPE_COMPONENTS = {
+  'Question': Question,
+  'Section': Section,
+  'Information': Information,
+  'ExternalLink': ExternalLink,
+  'Conditional': Conditional,
+  'ConditionalGroup': ConditionalGroup,
 };
 
 // Generic QuestionnaireEntry component that can be adapted to any entry type via props
