@@ -31,6 +31,7 @@ import java.time.temporal.TemporalAccessor;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Objects;
 
@@ -38,14 +39,24 @@ import org.apache.commons.lang3.StringUtils;
 
 public final class DateUtils
 {
-    /** The preferred date format, as a formatter object that can format Date/Calendar instances. */
+    /**
+     * The preferred date format, as a formatter object that can format Date/Calendar instances.
+     * @deprecated Use {@link #PREFERRED_DATETIME_FORMAT} with java.time API instead.
+     *             SimpleDateFormat is not thread-safe and should not be used as a static field.
+     */
+    @Deprecated
     public static final DateFormat PREFERRED_CALENDAR_FORMAT = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX");
 
     /** The preferred date format, as a formatter object that can format {@code ZonedDateTime} instances. */
     public static final DateTimeFormatter PREFERRED_DATETIME_FORMAT =
         DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSxxx");
 
-    /** Supported date formats. */
+    /**
+     * Supported date formats.
+     * @deprecated Use {@link #DATETIME_FORMATS} with java.time API instead.
+     *             SimpleDateFormat is not thread-safe and should not be used as a static field.
+     */
+    @Deprecated
     public static final List<DateFormat> CALENDAR_FORMATS = Arrays.asList(
         PREFERRED_CALENDAR_FORMAT,
         new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSz"),
@@ -104,22 +115,11 @@ public final class DateUtils
      */
     public static Calendar parseCalendar(final String str)
     {
-        if (StringUtils.isBlank(str)) {
+        final ZonedDateTime dateTime = parseDateTime(str);
+        if (dateTime == null) {
             return null;
         }
-        final Date date = CALENDAR_FORMATS.stream().map(format -> {
-            try {
-                return format.parse(str);
-            } catch (Exception ex) {
-                return null;
-            }
-        }).filter(Objects::nonNull).findFirst().orElse(null);
-        if (date == null) {
-            return null;
-        }
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(date);
-        return calendar;
+        return GregorianCalendar.from(dateTime);
     }
 
     /**
@@ -193,7 +193,8 @@ public final class DateUtils
             return null;
         }
         try {
-            return PREFERRED_CALENDAR_FORMAT.format(date.getTime());
+            final ZonedDateTime zdt = date.toInstant().atZone(date.getTimeZone().toZoneId());
+            return PREFERRED_DATETIME_FORMAT.format(zdt);
         } catch (Exception e) {
             return null;
         }

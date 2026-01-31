@@ -18,7 +18,8 @@
  */
 package io.uhndata.cards.locking.internal;
 
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
@@ -222,8 +223,10 @@ public class LockManagerImpl implements LockManager
                 // Node is already locked
                 Node existingLock = serviceNode.getProperty(LOCK_PROPERTY).getNode();
                 String author = existingLock.getProperty("author").getString();
-                SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-                String time = format.format(existingLock.getProperty("time").getDate().getTime());
+                Calendar lockDate = existingLock.getProperty("time").getDate();
+                LocalDate localDate = LocalDate.of(
+                    lockDate.get(Calendar.YEAR), lockDate.get(Calendar.MONTH) + 1, lockDate.get(Calendar.DAY_OF_MONTH));
+                String time = localDate.format(DateTimeFormatter.ISO_LOCAL_DATE);
                 return String.format("Node has already been locked by %s on %s", author, time);
             }
 
