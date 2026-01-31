@@ -19,8 +19,8 @@
 package io.uhndata.cards.forms.internal;
 
 import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import javax.servlet.Servlet;
 
@@ -53,9 +53,9 @@ public class QuestionnaireCSVServlet extends SlingSafeMethodsServlet
         final String csvPath = questionnaire.getPath() + ".data"
             + questionnaire.getResourceMetadata().getResolutionPathInfo();
         final CSVString csv = questionnaire.getResourceResolver().resolve(csvPath).adaptTo(CSVString.class);
-        final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HHmm");
+        final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HHmm");
         response.addHeader("Content-disposition", "attachment; filename=" + questionnaire.getName()
-            + "_" + dateFormat.format(new Date()) + ".csv");
+            + "_" + LocalDateTime.now().format(dateFormat) + ".csv");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(csv.toString());
     }

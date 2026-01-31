@@ -44,7 +44,6 @@ import io.uhndata.cards.serialize.spi.ResourceJsonProcessor;
 @Component(immediate = true)
 public class DateLabelProcessor extends SimpleAnswerLabelProcessor implements ResourceJsonProcessor
 {
-    private static final DateFormat DEFAULT_FORMAT = DateFormat.getDateInstance(DateFormat.LONG);
 
     @Override
     public String getDescription()
@@ -87,25 +86,30 @@ public class DateLabelProcessor extends SimpleAnswerLabelProcessor implements Re
                     }
                 }
 
-                DateFormat format = question.hasProperty("dateFormat")
-                    ? new SimpleDateFormat(question.getProperty("dateFormat").getString()) : DEFAULT_FORMAT;
                 if (property.isMultiple()) {
                     JsonArrayBuilder result = Json.createArrayBuilder();
                     for (Value v : property.getValues()) {
-                        Calendar rawValue = v.getDate();
-                        format.setTimeZone(rawValue.getTimeZone());
-                        result.add(Json.createValue(format.format(rawValue.getTime())));
+                        result.add(Json.createValue(formatDate(v.getDate(), question)));
                     }
                     return result.build();
                 } else {
-                    Calendar rawValue = property.getDate();
-                    format.setTimeZone(rawValue.getTimeZone());
-                    return Json.createValue(format.format(rawValue.getTime()));
+                    return Json.createValue(formatDate(property.getDate(), question));
                 }
             }
         } catch (final RepositoryException ex) {
             // Really shouldn't happen
         }
         return null;
+    }
+
+    private String formatDate(final Calendar date, final Node question) throws RepositoryException
+    {
+        // Create a new DateFormat instance each time to ensure thread-safety
+        // (DateFormat is not thread-safe and we call setTimeZone on it)
+        DateFormat format = question.hasProperty("dateFormat")
+            ? new SimpleDateFormat(question.getProperty("dateFormat").getString())
+            : DateFormat.getDateInstance(DateFormat.LONG);
+        format.setTimeZone(date.getTimeZone());
+        return format.format(date.getTime());
     }
 }

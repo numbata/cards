@@ -20,11 +20,12 @@
 package io.uhndata.cards.torch.internal;
 
 import java.io.IOException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -220,15 +221,17 @@ public class PatientLocalStorage
     Boolean isAppointmentInTimeframe(final JsonObject appointment)
     {
         try {
-            final Date thisDate = new SimpleDateFormat("yyyy-MM-dd").parse(appointment.getString("time"));
+            final LocalDate localDate = LocalDate.parse(
+                appointment.getString("time").substring(0, 10), DateTimeFormatter.ISO_LOCAL_DATE);
             final Calendar thisCalendar = Calendar.getInstance();
-            thisCalendar.setTime(thisDate);
+            thisCalendar.clear();
+            thisCalendar.set(localDate.getYear(), localDate.getMonthValue() - 1, localDate.getDayOfMonth());
             if (this.datesToQuery.size() > 0 && !listContainsDate(this.datesToQuery, thisCalendar)) {
                 return false;
             }
 
             return thisCalendar.after(this.startDate) && thisCalendar.before(this.endDate);
-        } catch (final ParseException e) {
+        } catch (final DateTimeParseException e) {
             LOGGER.error("Could not parse date for appointment {}: {}",
                 appointment.getString(PatientLocalStorage.FHIR_FIELD), e.getMessage(), e);
         }
@@ -398,11 +401,6 @@ public class PatientLocalStorage
     interface JsonGetter
     {
         Object get(JsonObject in);
-    }
-
-    interface JsonDateGetter
-    {
-        Date get(JsonObject in) throws ParseException;
     }
 
     /**
@@ -603,9 +601,19 @@ public class PatientLocalStorage
         }
         try {
             final Calendar result = Calendar.getInstance();
-            result.setTime(new SimpleDateFormat(format).parse(dateStr));
+            final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format);
+            if (format.contains("HH") || format.contains("mm") || format.contains("ss")) {
+                final LocalDateTime dateTime = LocalDateTime.parse(dateStr, formatter);
+                result.clear();
+                result.set(dateTime.getYear(), dateTime.getMonthValue() - 1, dateTime.getDayOfMonth(),
+                    dateTime.getHour(), dateTime.getMinute(), dateTime.getSecond());
+            } else {
+                final LocalDate date = LocalDate.parse(dateStr, formatter);
+                result.clear();
+                result.set(date.getYear(), date.getMonthValue() - 1, date.getDayOfMonth());
+            }
             return result;
-        } catch (ParseException e) {
+        } catch (DateTimeParseException e) {
             return null;
         }
     }

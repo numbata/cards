@@ -28,10 +28,10 @@ import java.io.StringReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -120,13 +120,14 @@ public class ImportTask implements Runnable
         this.clinicNames = clinicNames;
         // Parse the query dates
         this.queryDates = new LinkedList<>();
-        final SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         for (String queryDate : queryDates) {
             try {
+                final LocalDate localDate = LocalDate.parse(queryDate, DateTimeFormatter.ISO_LOCAL_DATE);
                 final Calendar date = Calendar.getInstance();
-                date.setTime(formatter.parse(queryDate));
+                date.clear();
+                date.set(localDate.getYear(), localDate.getMonthValue() - 1, localDate.getDayOfMonth());
                 this.queryDates.add(date);
-            } catch (ParseException e) {
+            } catch (DateTimeParseException e) {
                 LOGGER.error("Query date invalid: {}", e.getMessage(), e);
             }
         }
@@ -196,13 +197,15 @@ public class ImportTask implements Runnable
 
         long importedAppointmentsCount = 0;
         final Calendar startDate = Calendar.getInstance();
-        final Date today = new Date();
-        startDate.setTime(today);
         final Calendar endDate = (Calendar) startDate.clone();
         endDate.add(Calendar.DATE, daysToQuery);
-        final SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        final String postRequest = String.format(postRequestTemplate, formatter.format(startDate.getTime()),
-            formatter.format(endDate.getTime()), formatter.format(new Date()));
+        final DateTimeFormatter formatter = DateTimeFormatter.ISO_LOCAL_DATE;
+        final LocalDate startLocalDate = LocalDate.of(
+            startDate.get(Calendar.YEAR), startDate.get(Calendar.MONTH) + 1, startDate.get(Calendar.DAY_OF_MONTH));
+        final LocalDate endLocalDate = LocalDate.of(
+            endDate.get(Calendar.YEAR), endDate.get(Calendar.MONTH) + 1, endDate.get(Calendar.DAY_OF_MONTH));
+        final String postRequest = String.format(postRequestTemplate, formatter.format(startLocalDate),
+            formatter.format(endLocalDate), formatter.format(LocalDate.now()));
 
         // Query the torch server
         try {
