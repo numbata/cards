@@ -1,0 +1,324 @@
+[
+  {
+    "number": "S01",
+    "title": "RCE via new Function() in ExtensionPoint",
+    "severity": "critical",
+    "description": "ExtensionPoint component executes fetched JavaScript via new Function() with no integrity checks, enabling remote code execution if UIXP response is compromised.",
+    "filename": "uiextension/ExtensionPoint.jsx"
+  },
+  {
+    "number": "S02",
+    "title": "RCE via new Function() in Asset Manager",
+    "severity": "critical",
+    "description": "loadModule function executes fetched remote JavaScript through new Function() with no subresource integrity verification.",
+    "filename": "assetManager.jsx"
+  },
+  {
+    "number": "S03",
+    "title": "RCE via new Function() in ComputedQuestion",
+    "severity": "critical",
+    "description": "Questionnaire expression strings evaluated via new Function(), allowing arbitrary JavaScript execution in patient browsers if questionnaire definitions are tampered with.",
+    "filename": "questionnaire/ComputedQuestion.jsx"
+  },
+  {
+    "number": "S04",
+    "title": "RCE via new Function() in Prototype Shim",
+    "severity": "critical",
+    "description": "Legacy Prototype.js shim evalResponse method executes AJAX response text directly via new Function(), enabling arbitrary code execution.",
+    "filename": "pedigree/shims/prototypeShim.js"
+  },
+  {
+    "number": "S05",
+    "title": "XSS via dangerouslySetInnerHTML in VocabularyDetails",
+    "severity": "high",
+    "description": "Vocabulary descriptions from external sources rendered as raw HTML without sanitization, creating a stored XSS vector.",
+    "filename": "VocabularyDetails.jsx"
+  },
+  {
+    "number": "S06",
+    "title": "XSS via dangerouslySetInnerHTML in PedigreeQuestion",
+    "severity": "high",
+    "description": "Pedigree SVG image injected into DOM as raw HTML. Malicious SVG payloads stored as pedigree answers execute when viewed.",
+    "filename": "questionnaire/PedigreeQuestion.jsx"
+  },
+  {
+    "number": "S07",
+    "title": "XSS via innerHTML in saveLoadEngine",
+    "severity": "high",
+    "description": "innerHTML assignment used to unescape data triggers script execution during HTML parsing before innerText is read.",
+    "filename": "pedigree/saveLoadEngine.js"
+  },
+  {
+    "number": "S08",
+    "title": "XSS via innerHTML in templateSelector",
+    "severity": "high",
+    "description": "Template images and descriptions assigned directly to innerHTML, creating a classic DOM XSS pattern.",
+    "filename": "pedigree/view/templateSelector.js"
+  },
+  {
+    "number": "S09",
+    "title": "Open Redirect via login resource parameter",
+    "severity": "high",
+    "description": "After login, user redirected to URL from resource query parameter with no origin validation, enabling phishing attacks.",
+    "filename": "login/LoginForm.js"
+  },
+  {
+    "number": "S10",
+    "title": "Auth token exposed in URL query parameters",
+    "severity": "high",
+    "description": "Authentication tokens passed via URL query parameters, visible in browser history, server logs, Referer headers, and screen recordings.",
+    "filename": "patient-portal/PatientIdentification.jsx"
+  },
+  {
+    "number": "S11",
+    "title": "No CSRF protection on state-changing requests",
+    "severity": "high",
+    "description": "Zero CSRF/XSRF tokens found across the entire frontend. All POST requests including login, registration, and patient identification lack CSRF protection.",
+    "filename": "login/LoginForm.js"
+  },
+  {
+    "number": "S12",
+    "title": "Path traversal via unsanitized SAML domain",
+    "severity": "medium",
+    "description": "Domain part of user-entered email interpolated into URL path without sanitization, enabling potential path traversal attacks.",
+    "filename": "login/LoginForm.js"
+  },
+  {
+    "number": "S13",
+    "title": "JQL injection via insufficient escaping",
+    "severity": "medium",
+    "description": "escapeJQL function only doubles single quotes. Does not handle null bytes, Unicode escapes, or backslash sequences.",
+    "filename": "escape.jsx"
+  },
+  {
+    "number": "S14",
+    "title": "No client-side file upload validation",
+    "severity": "medium",
+    "description": "File uploads lack client-side size limits, type restrictions on drag-and-drop path, and content validation.",
+    "filename": "questionnaire/FileQuestion.jsx"
+  },
+  {
+    "number": "S15",
+    "title": "API keys managed in plaintext",
+    "severity": "medium",
+    "description": "BioPortal and Google API keys fetched, displayed, and sent in plaintext. Vulnerable to capture via XSS or browser extensions.",
+    "filename": "BioportalApiKey.jsx"
+  },
+  {
+    "number": "S16",
+    "title": "Source maps enabled in webpack config",
+    "severity": "medium",
+    "description": "Webpack defaults to development mode with eval-based source maps, exposing full source code and incompatible with strict CSP.",
+    "filename": "webpack.config.js"
+  },
+  {
+    "number": "S17",
+    "title": "Patient PII lacks application-level encryption",
+    "severity": "medium",
+    "description": "MRN, Health Card Number, and DOB transmitted via standard POST without application-level encryption for defense-in-depth.",
+    "filename": "patient-portal/PatientIdentification.jsx"
+  },
+  {
+    "number": "S18",
+    "title": "Embedded view uses unsanitized URL path",
+    "severity": "medium",
+    "description": "Resource path extracted directly from URL pathname without validation, potentially enabling requests to arbitrary server resources.",
+    "filename": "embeddedView/index.jsx"
+  },
+  {
+    "number": "S19",
+    "title": "Weak password policy in registration",
+    "severity": "low",
+    "description": "Password validation only requires 8 character minimum with no complexity requirements for a medical application.",
+    "filename": "login/RegistrationForm.js"
+  },
+  {
+    "number": "S20",
+    "title": "Error messages reveal internal information",
+    "severity": "low",
+    "description": "Raw HTTP status codes and status text exposed to users, aiding attackers in understanding backend infrastructure.",
+    "filename": "VariantFilesContainer.jsx"
+  },
+  {
+    "number": "S21",
+    "title": "Unsubscribe endpoint lacks rate limiting",
+    "severity": "low",
+    "description": "No client-side throttling on unsubscribe; patient identifier from URL could enable enumeration attacks.",
+    "filename": "patient-portal/Unsubscribe.jsx"
+  },
+  {
+    "number": "B01",
+    "title": "setAuthToken typo breaks patient portal auth",
+    "severity": "critical",
+    "description": "setAuthToken(authToken) uses the state variable instead of the local auth_token from URL. Token-based patient portal authentication is completely broken.",
+    "filename": "patient-portal/PatientIdentification.jsx"
+  },
+  {
+    "number": "B02",
+    "title": "Bitwise OR instead of logical OR in SelectableAreaQuestion",
+    "severity": "high",
+    "description": "Bitwise OR (|) used instead of logical OR (||) on string values, coercing to NaN and producing 0 as the answer label.",
+    "filename": "questionnaire/SelectableAreaQuestion.jsx"
+  },
+  {
+    "number": "B03",
+    "title": "props.history.push removed in React Router 7",
+    "severity": "high",
+    "description": "SessionExpiryWarningModal onExit callback uses props.history.push which does not exist in React Router 7. Crashes at runtime.",
+    "filename": "questionnaire/Form.jsx"
+  },
+  {
+    "number": "B04",
+    "title": "Router history prop incompatible with React Router 7",
+    "severity": "high",
+    "description": "BrowserRouter in React Router 7 does not accept a history prop. The hist.listen call has no effect, breaking autosave-on-navigate.",
+    "filename": "patient-portal/index.jsx"
+  },
+  {
+    "number": "B05",
+    "title": "No Error Boundaries in entire application",
+    "severity": "high",
+    "description": "Zero ErrorBoundary components anywhere. A single runtime exception crashes the entire React tree, potentially losing patient survey progress.",
+    "filename": "components/"
+  },
+  {
+    "number": "B06",
+    "title": "No AbortController usage in entire application",
+    "severity": "high",
+    "description": "All fetch calls lack request cancellation. Concurrent requests can overwrite each other, showing stale data in paginated views.",
+    "filename": "questionnaire/SubjectSelector.jsx"
+  },
+  {
+    "number": "B07",
+    "title": "Missing .catch() on multiple fetch chains",
+    "severity": "high",
+    "description": "Multiple fetch chains lack error handlers, causing unhandled promise rejections and permanent loading states on network failures.",
+    "filename": "patient-portal/index.jsx"
+  },
+  {
+    "number": "B08",
+    "title": "Null dereference crash on dob.isValid",
+    "severity": "high",
+    "description": "dob initial state is null. Accessing null.isValid throws TypeError before user enters any date, crashing instead of showing validation error.",
+    "filename": "patient-portal/PatientIdentification.jsx"
+  },
+  {
+    "number": "B09",
+    "title": "Event listener mismatch causes memory leak",
+    "severity": "medium",
+    "description": "LivetableRefresh listener added on window but removed from document. Cleanup never works, leaking event handlers on each mount/unmount.",
+    "filename": "dataHomepage/LiveTable.jsx"
+  },
+  {
+    "number": "B10",
+    "title": "Stale closure in saveDataWithCheckin handler",
+    "severity": "medium",
+    "description": "beforeunload handler captures stale state references because useEffect dependency array only contains [isEdit] but handler closes over many other variables.",
+    "filename": "questionnaire/Form.jsx"
+  },
+  {
+    "number": "B11",
+    "title": "Direct state mutation in SelectableAreaQuestion",
+    "severity": "medium",
+    "description": "mapEntry.isHovered and mapEntry.fill mutated directly on state array elements, bypassing React state management and preventing re-renders.",
+    "filename": "questionnaire/SelectableAreaQuestion.jsx"
+  },
+  {
+    "number": "B12",
+    "title": "Direct state mutation in Section",
+    "severity": "medium",
+    "description": "newAnswers object mutated in place before setRemovableAnswers. React may skip re-render because reference hasn't changed.",
+    "filename": "questionnaire/Section.jsx"
+  },
+  {
+    "number": "B13",
+    "title": "setInterval leak in LoginForm",
+    "severity": "medium",
+    "description": "setInterval created inside callback with no cleanup if component unmounts before popup closes. Interval runs indefinitely.",
+    "filename": "login/LoginForm.js"
+  },
+  {
+    "number": "B14",
+    "title": "Missing useMemo dependency on questionnaireIds",
+    "severity": "medium",
+    "description": "useMemo dependency array is [crtStep] but computation also reads questionnaireIds.length. Memoized value becomes stale when questionnaireIds changes.",
+    "filename": "patient-portal/QuestionnaireSet.jsx"
+  },
+  {
+    "number": "B15",
+    "title": "Mega-components need decomposition",
+    "severity": "medium",
+    "description": "Form.jsx (780+ lines, 25+ useState) and QuestionnaireSet.jsx (935 lines, 30+ state vars) handle too many concerns in single components.",
+    "filename": "questionnaire/Form.jsx"
+  },
+  {
+    "number": "D01",
+    "title": "Extract fetchJson utility for response check pattern",
+    "severity": "low",
+    "description": "The response.ok ? response.json() : Promise.reject(response) pattern is repeated 55+ times across 35+ files.",
+    "filename": "login/ReLoginDialog.js"
+  },
+  {
+    "number": "D02",
+    "title": "Create useFetchWithReLogin custom hook",
+    "severity": "low",
+    "description": "useContext(GlobalLoginContext) import and usage boilerplate repeated in 40+ components with inconsistent variable naming.",
+    "filename": "login/ReLoginDialog.js"
+  },
+  {
+    "number": "D03",
+    "title": "Inconsistent fetch vs fetchWithReLogin usage",
+    "severity": "medium",
+    "description": "12+ files use raw fetch() instead of fetchWithReLogin(), causing silent failures on 401 errors without re-login dialog.",
+    "filename": "VocabularyDirectory.jsx"
+  },
+  {
+    "number": "D04",
+    "title": "Extract color shadow factory in sidebarStyle",
+    "severity": "low",
+    "description": "8 nearly identical 18-line color blocks in sidebarStyle.jsx (~150 lines) can be replaced with a single factory function.",
+    "filename": "themePage/Sidebar/sidebarStyle.jsx"
+  },
+  {
+    "number": "D05",
+    "title": "Extract color factories in themeStyle",
+    "severity": "low",
+    "description": "7 identical BoxShadow definitions and 7 identical CardHeader definitions can be generated programmatically from a color array.",
+    "filename": "themeStyle.jsx"
+  },
+  {
+    "number": "D06",
+    "title": "Extract shared ActionButton variant renderer",
+    "severity": "low",
+    "description": "4 action button components share identical icon/text/extended rendering pattern and PropTypes that should be a shared component.",
+    "filename": "dataHomepage/DeleteButton.jsx"
+  },
+  {
+    "number": "D07",
+    "title": "Create base filter component or HOC",
+    "severity": "low",
+    "description": "All 7 filter components follow identical structure with duplicated PropTypes, imports, registration, and withStyles wrapping.",
+    "filename": "dataHomepage/FilterComponents/TextFilter.jsx"
+  },
+  {
+    "number": "D08",
+    "title": "Extract useDialog custom hook",
+    "severity": "low",
+    "description": "5+ components implement identical open/close/error dialog state management pattern that should be a custom hook.",
+    "filename": "dataHomepage/DeleteButton.jsx"
+  },
+  {
+    "number": "D09",
+    "title": "Merge headerSection and footerSection styles",
+    "severity": "low",
+    "description": "headerSection and footerSection in QuestionnaireStyle share 5 of 7 identical sub-properties, differing only in top/bottom positioning.",
+    "filename": "questionnaire/QuestionnaireStyle.jsx"
+  },
+  {
+    "number": "D10",
+    "title": "Extract shared DateTimePicker wrapper",
+    "severity": "low",
+    "description": "Identical LocalizationProvider + DateTimePicker configuration duplicated between ExportButton and DateFilter components.",
+    "filename": "dataHomepage/ExportButton.jsx"
+  }
+]
